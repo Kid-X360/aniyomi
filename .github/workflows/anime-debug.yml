@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - .github/workflows/anime-debug.yml
+      - gradle/libs.versions.toml
 
 permissions:
   contents: read
