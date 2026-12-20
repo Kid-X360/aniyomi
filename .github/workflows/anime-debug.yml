@@ -28,15 +28,14 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew assembleDebug --console=plain --max-workers=2 --no-parallel -Dorg.gradle.jvmargs="-Xmx2560m -Dfile.encoding=UTF-8" -Dorg.gradle.parallel=false 2>&1 | tee "$RUNNER_TEMP/build.log"
-      - name: Summarize build failure
+      - name: Report build failure
         if: failure()
         shell: bash
         run: |
           if [ -f "$RUNNER_TEMP/build.log" ]; then
-            echo "## Debug build failure (last 100 lines)" >> "$GITHUB_STEP_SUMMARY"
-            echo "\`\`\`" >> "$GITHUB_STEP_SUMMARY"
-            tail -n 100 "$RUNNER_TEMP/build.log" >> "$GITHUB_STEP_SUMMARY"
-            echo "\`\`\`" >> "$GITHUB_STEP_SUMMARY"
+            grep -A 18 "What went wrong:" "$RUNNER_TEMP/build.log" | head -n 19 | while IFS= read -r line; do
+              echo "::error::$line"
+            done || true
           fi
       - name: Upload ARM64 debug APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
